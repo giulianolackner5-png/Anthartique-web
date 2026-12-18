@@ -1,1033 +1,685 @@
 <!DOCTYPE html>
-<html lang="fr" class="light">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebExplorer - Navigateur Internet Simulé</title>
-    <!-- Chargement de Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Chargement de la police Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Icônes Lucide (via CDN léger ou SVG intégrés) -->
+    <title>MonGoogle</title>
     <style>
-        /* Barres de défilement personnalisées */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
+        /* Variables de thème (Clair par défaut) */
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #202124;
+            --subtext-color: #4d5156;
+            --link-color: #1a0dab;
+            --url-color: #006621;
+            --border-color: #dfe1e5;
+            --hover-bg: #f8f9fa;
+            --btn-bg: #f8f9fa;
+            --btn-text: #3c4043;
+            --btn-border: #f8f9fa;
+            --btn-hover-border: #dadce0;
+            --input-bg: #ffffff;
+            --input-shadow: 0 1px 6px rgba(32,33,36,.28);
+            --header-border: #ebebeb;
         }
-        ::-webkit-scrollbar-track {
-            background: transparent;
+
+        /* Variables pour le mode sombre */
+        body.dark-mode {
+            --bg-color: #202124;
+            --text-color: #e8eaed;
+            --subtext-color: #bdc1c6;
+            --link-color: #8ab4f8;
+            --url-color: #81c995;
+            --border-color: #5f6368;
+            --hover-bg: #303134;
+            --btn-bg: #303134;
+            --btn-text: #e8eaed;
+            --btn-border: #303134;
+            --btn-hover-border: #5f6368;
+            --input-bg: #202124;
+            --input-shadow: 0 1px 6px rgba(0,0,0,.5);
+            --header-border: #3c4043;
         }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(156, 163, 175, 0.5);
-            border-radius: 9999px;
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(107, 114, 128, 0.7);
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.2s, color 0.2s;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
-        /* Masquer la scrollbar sur la barre d'onglets tout en gardant le scroll */
-        .no-scrollbar::-webkit-scrollbar {
+
+        /* Bouton Mode Sombre / Clair */
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            z-index: 100;
+            transition: background 0.2s;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--btn-hover-border);
+        }
+
+        /* Logo MonGoogle */
+        .logo {
+            font-size: 72px;
+            font-weight: bold;
+            letter-spacing: -2px;
+            user-select: none;
+            cursor: pointer;
+        }
+        .logo span:nth-child(1) { color: #4285F4; } /* M */
+        .logo span:nth-child(2) { color: #EA4335; } /* o */
+        .logo span:nth-child(3) { color: #FBBC05; } /* n */
+        .logo span:nth-child(4) { color: #4285F4; } /* G */
+        .logo span:nth-child(5) { color: #34A853; } /* o */
+        .logo span:nth-child(6) { color: #EA4335; } /* o */
+        .logo span:nth-child(7) { color: #FBBC05; } /* g */
+        .logo span:nth-child(8) { color: #4285F4; } /* l */
+        .logo span:nth-child(9) { color: #34A853; } /* e */
+
+        /* === VUE ACCUEIL === */
+        #home-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            padding: 20px;
+            margin-top: -80px;
+        }
+
+        #home-view .logo {
+            margin-bottom: 28px;
+        }
+
+        .search-box-container {
+            width: 100%;
+            max-width: 584px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 46px;
+            padding: 0 20px 0 46px;
+            font-size: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            outline: none;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .search-input:hover, .search-input:focus {
+            box-shadow: var(--input-shadow);
+            border-color: transparent;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa0a6;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .home-buttons {
+            margin-top: 28px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            background-color: var(--btn-bg);
+            border: 1px solid var(--btn-border);
+            border-radius: 4px;
+            color: var(--btn-text);
+            font-size: 14px;
+            padding: 10px 18px;
+            cursor: pointer;
+            transition: border-color 0.1s;
+        }
+
+        .btn:hover {
+            border-color: var(--btn-hover-border);
+            box-shadow: 0 1px 1px rgba(0,0,0,.1);
+        }
+
+        /* === VUE RÉSULTATS === */
+        #results-view {
             display: none;
+            flex-direction: column;
+            min-height: 100vh;
         }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+
+        .results-header {
+            padding: 20px 20px 0 20px;
+            border-bottom: 1px solid var(--header-border);
+            position: sticky;
+            top: 0;
+            background-color: var(--bg-color);
+            z-index: 10;
         }
-        /* Animation fluide de chargement */
-        @keyframes loadingBar {
-            0% { width: 0%; opacity: 1; }
-            70% { width: 85%; opacity: 1; }
-            100% { width: 100%; opacity: 0; }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
         }
-        .animate-loading {
-            animation: loadingBar 0.55s ease-out forwards;
+
+        .results-header .logo {
+            font-size: 28px;
+            letter-spacing: -1px;
+        }
+
+        .header-search {
+            flex: 1;
+            max-width: 640px;
+            min-width: 240px;
+        }
+
+        .header-search .search-input {
+            height: 40px;
+        }
+
+        /* Onglets de filtrage */
+        .tabs {
+            display: flex;
+            gap: 24px;
+            margin-left: 155px;
+        }
+
+        .tab {
+            padding: 8px 4px 12px 4px;
+            font-size: 14px;
+            color: var(--subtext-color);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            user-select: none;
+        }
+
+        .tab:hover {
+            color: var(--text-color);
+        }
+
+        .tab.active {
+            color: #4285F4;
+            border-bottom-color: #4285F4;
+            font-weight: bold;
+        }
+
+        /* Contenu des résultats */
+        .results-container {
+            padding: 20px 20px 60px 175px;
+            max-width: 820px;
+        }
+
+        .results-count {
+            font-size: 13px;
+            color: var(--subtext-color);
+            margin-bottom: 22px;
+        }
+
+        .result-item {
+            margin-bottom: 28px;
+        }
+
+        .result-url {
+            font-size: 13px;
+            color: var(--url-color);
+            margin-bottom: 4px;
+            display: block;
+            text-decoration: none;
+        }
+
+        .result-title {
+            font-size: 20px;
+            color: var(--link-color);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .result-title:hover {
+            text-decoration: underline;
+        }
+
+        .result-desc {
+            font-size: 14px;
+            color: var(--subtext-color);
+            line-height: 1.5;
+        }
+
+        .result-meta {
+            font-size: 12px;
+            color: var(--subtext-color);
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* Grille d'images */
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+            max-width: 1100px;
+        }
+
+        .image-card {
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--hover-bg);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s;
+            text-decoration: none;
+            color: var(--text-color);
+        }
+
+        .image-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+            background-color: #ddd;
+        }
+
+        .image-card-info {
+            padding: 10px;
+            font-size: 13px;
+        }
+
+        .no-results {
+            font-size: 16px;
+            color: var(--subtext-color);
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tabs { margin-left: 0; }
+            .results-container { padding: 20px; }
+            .logo { font-size: 52px; }
+            .theme-toggle { top: 10px; right: 10px; padding: 6px 10px; font-size: 12px; }
         }
     </style>
 </head>
-<body class="bg-slate-200 dark:bg-slate-950 text-slate-800 dark:text-slate-100 h-screen w-screen overflow-hidden flex flex-col select-none transition-colors duration-200">
+<body>
 
-    <!-- Fenêtre principale du navigateur -->
-    <div class="flex flex-col h-full w-full bg-white dark:bg-slate-900 shadow-2xl overflow-hidden">
+    <button class="theme-toggle" id="theme-btn">🌙 Mode sombre</button>
 
-        <!-- 1. BARRE D'ONGLETS (Style Chrome/Arc moderne) -->
-        <header class="bg-slate-200/90 dark:bg-slate-950 pt-2 px-2 flex items-end gap-1 border-b border-slate-300/70 dark:border-slate-800 shrink-0">
-            <!-- Contrôles de fenêtre décoratifs (macOS style) -->
-            <div class="hidden sm:flex items-center gap-1.5 px-2 pb-2.5 mr-1">
-                <span class="w-3 h-3 rounded-full bg-rose-400 hover:bg-rose-500 transition cursor-pointer" title="Fermer"></span>
-                <span class="w-3 h-3 rounded-full bg-amber-400 hover:bg-amber-500 transition cursor-pointer" title="Réduire"></span>
-                <span class="w-3 h-3 rounded-full bg-emerald-400 hover:bg-emerald-500 transition cursor-pointer" title="Agrandir"></span>
-            </div>
-
-            <!-- Liste dynamique des onglets -->
-            <div id="tabs-container" class="flex items-end gap-1 overflow-x-auto no-scrollbar flex-1 max-w-full">
-                <!-- Les onglets sont injectés ici par JavaScript -->
-            </div>
-
-            <!-- Bouton Nouvel Onglet (+) -->
-            <button id="btn-new-tab" title="Nouvel onglet" class="mb-1.5 ml-1 p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-300/70 dark:hover:bg-slate-800 transition shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-                </svg>
-            </button>
-        </header>
-
-        <!-- 2. BARRE DE NAVIGATION (Contrôles + Barre d'adresse + Menu) -->
-        <div class="bg-white dark:bg-slate-900 px-2 sm:px-3 py-1.5 flex items-center gap-1.5 sm:gap-2 border-b border-slate-200 dark:border-slate-800 shrink-0 relative">
-            <!-- Boutons Précédent / Suivant / Actualiser / Accueil -->
-            <div class="flex items-center gap-0.5 sm:gap-1">
-                <button id="btn-back" title="Page précédente" class="p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
-                </button>
-                <button id="btn-forward" title="Page suivante" class="p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30 disabled:pointer-events-none transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
-                </button>
-                <button id="btn-reload" title="Actualiser la page" class="p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
-                </button>
-                <button id="btn-home" title="Accueil" class="hidden sm:flex p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
-                </button>
-            </div>
-
-            <!-- Barre d'adresse (URL / Recherche) -->
-            <form id="url-form" class="flex-1 flex items-center bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/70 dark:hover:bg-slate-700/80 focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-blue-500/70 rounded-full px-3 py-1.5 transition border border-transparent focus-within:border-blue-500">
-                <span id="security-icon" class="mr-2 text-emerald-600 dark:text-emerald-400 shrink-0" title="Page interne sécurisée">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd"/></svg>
-                </span>
-                <input id="url-input" type="text" autocomplete="off" spellcheck="false" placeholder="Rechercher sur WebExplorer ou saisir une URL (ex: wikiweb.fr)" class="w-full bg-transparent outline-none text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 select-text">
-                <!-- Bouton Favori (Étoile) -->
-                <button id="btn-bookmark" type="button" title="Ajouter / Retirer des favoris" class="ml-2 text-slate-400 hover:text-amber-500 transition shrink-0">
-                    <svg id="bookmark-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/></svg>
-                </button>
-            </form>
-
-            <!-- Bouton Menu Principal -->
-            <div class="relative">
-                <button id="btn-menu" title="Menu" class="p-1.5 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z"/></svg>
-                </button>
-
-                <!-- Menu déroulant -->
-                <div id="dropdown-menu" class="hidden absolute right-0 top-10 w-60 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 text-sm">
-                    <button id="menu-new-tab" class="w-full px-4 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-between">
-                        <span>Nouvel onglet</span>
-                        <span class="text-xs text-slate-400">Ctrl+T</span>
-                    </button>
-                    <button id="menu-toggle-theme" class="w-full px-4 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-between">
-                        <span id="theme-label">Mode sombre</span>
-                        <span id="theme-icon">🌙</span>
-                    </button>
-                    <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
-                    <button id="menu-history" class="w-full px-4 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
-                        <span>🕒</span> <span>Historique</span>
-                    </button>
-                    <button id="menu-bookmarks" class="w-full px-4 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
-                        <span>⭐</span> <span>Favoris</span>
-                    </button>
-                    <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
-                    <button id="menu-about" class="w-full px-4 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
-                        <span>ℹ️</span> <span>À propos de WebExplorer</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Barre de progression de chargement -->
-            <div id="loading-bar" class="absolute bottom-0 left-0 h-0.5 bg-blue-500 w-0 pointer-events-none"></div>
+    <!-- PAGE D'ACCUEIL -->
+    <div id="home-view">
+        <div class="logo" onclick="goHome()">
+            <span>M</span><span>o</span><span>n</span><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
         </div>
 
-        <!-- 3. BARRE DE FAVORIS -->
-        <div id="bookmarks-bar" class="bg-slate-50 dark:bg-slate-900/90 px-3 py-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800 shrink-0 text-xs">
-            <!-- Les favoris sont générés dynamiquement ici -->
+        <div class="search-box-container">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="home-search-input" class="search-input" placeholder="Rechercher sur MonGoogle ou saisir une requête..." autocomplete="off" autofocus>
         </div>
 
-        <!-- 4. ZONE DE CONTENU (Viewport des pages simulées) -->
-        <main id="viewport" class="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-950 relative select-text">
-            <!-- Le contenu de la page active est injecté ici -->
-        </main>
-
-        <!-- Notification Toast (Remplace alert()) -->
-        <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium opacity-0 pointer-events-none transition-all duration-300 translate-y-2 z-50">
-            Notification
+        <div class="home-buttons">
+            <button class="btn" id="home-search-btn">Rechercher</button>
+            <button class="btn" id="lucky-btn">J'ai de la chance</button>
         </div>
     </div>
 
-    <script>
-        /**
-         * WebExplorer - Moteur du navigateur simulé
-         * Architecture entièrement côté client sans blocage CORS.
-         */
+    <!-- PAGE DE RÉSULTATS -->
+    <div id="results-view">
+        <header class="results-header">
+            <div class="header-top">
+                <div class="logo" onclick="goHome()">
+                    <span>M</span><span>o</span><span>n</span><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span>
+                </div>
+                <div class="search-box-container header-search">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="results-search-input" class="search-input" autocomplete="off">
+                </div>
+            </div>
+            <div class="tabs">
+                <div class="tab active" data-tab="all">Tout</div>
+                <div class="tab" data-tab="images">Images</div>
+                <div class="tab" data-tab="news">Actualités</div>
+            </div>
+        </header>
 
-        // --- ÉTAT GLOBAL DU NAVIGATEUR ---
-        const DEFAULT_BOOKMARKS = [
-            { title: "Accueil", url: "web://home", icon: "🏠" },
-            { title: "WikiWeb", url: "web://wiki", icon: "📚" },
-            { title: "TechNews", url: "web://news", icon: "📰" },
-            { title: "WebTools", url: "web://tools", icon: "🧮" },
-            { title: "Jeux", url: "web://games", icon: "🎮" },
-            { title: "À propos", url: "web://about", icon: "ℹ️" }
+        <main class="results-container" id="results-container">
+            <!-- Les résultats s'affichent ici dynamiquement -->
+        </main>
+    </div>
+
+    <script>
+        // Base de données intégrée (18 sites variés)
+        const database = [
+            {
+                title: "Wikipédia — L'encyclopédie libre",
+                url: "https://fr.wikipedia.org",
+                description: "Wikipédia est un projet d'encyclopédie collective en ligne, universelle, multilingue et fonctionnant sur le principe du wiki.",
+                keywords: ["encyclopedie", "savoir", "histoire", "science", "wiki", "education", "apprendre"],
+                category: "general"
+            },
+            {
+                title: "MDN Web Docs — Documentation pour développeurs",
+                url: "https://developer.mozilla.org/fr/",
+                description: "Apprenez le développement web : HTML, CSS, JavaScript, API Web et bonnes pratiques de programmation.",
+                keywords: ["html", "css", "javascript", "js", "code", "programmation", "web", "developpeur", "technologie"],
+                category: "general"
+            },
+            {
+                title: "Marmiton — Recettes de cuisine faciles",
+                url: "https://www.marmiton.org",
+                description: "Découvrez plus de 70 000 recettes de cuisine testées et approuvées par notre communauté : entrées, plats, desserts.",
+                keywords: ["cuisine", "recette", "manger", "gateau", "plat", "dessert", "repas", "chef"],
+                category: "general"
+            },
+            {
+                title: "L'Équipe — Actualités sportives en direct",
+                url: "https://www.lequipe.fr",
+                description: "Suivez toute l'actualité sportive : football, tennis, cyclisme, rugby, Formule 1, résultats et classements en direct.",
+                keywords: ["sport", "football", "foot", "tennis", "cyclisme", "rugby", "actualites", "match", "direct"],
+                category: "news",
+                date: "Il y a 2 heures"
+            },
+            {
+                title: "Le Monde — Actualités en France et à l'international",
+                url: "https://www.lemonde.fr",
+                description: "Toute l'information en direct, enquêtes, reportages, analyses politiques, économiques et culturelles.",
+                keywords: ["actualites", "news", "journal", "info", "france", "monde", "politique", "economie"],
+                category: "news",
+                date: "Il y a 35 minutes"
+            },
+            {
+                title: "GitHub — Plateforme de développement logiciel",
+                url: "https://github.com",
+                description: "Hébergez et révisez du code, gérez vos projets open-source et collaborez avec des millions de développeurs.",
+                keywords: ["code", "git", "javascript", "python", "open source", "technologie", "developpeur", "programmation"],
+                category: "general"
+            },
+            {
+                title: "TechActu — Les dernières innovations IA et Tech",
+                url: "https://techactu.exemple.fr",
+                description: "Nouvelle percée dans l'intelligence artificielle générative, tests de smartphones et actualités cybersécurité.",
+                keywords: ["technologie", "ia", "intelligence artificielle", "smartphone", "actualites", "tech", "innovation"],
+                category: "news",
+                date: "Aujourd'hui"
+            },
+            {
+                title: "750g — Le plaisir de cuisiner",
+                url: "https://www.750g.com",
+                description: "Des milliers de recettes en vidéo, des astuces de chefs et des idées de menus pour tous les jours.",
+                keywords: ["cuisine", "recette", "video", "chef", "patisserie", "repas", "manger"],
+                category: "general"
+            },
+            {
+                title: "Stack Overflow — Questions & Réponses de code",
+                url: "https://stackoverflow.com",
+                description: "La plus grande communauté en ligne pour aider les programmeurs à apprendre, partager leurs connaissances et résoudre des bugs.",
+                keywords: ["code", "bug", "html", "css", "javascript", "python", "aide", "programmation", "technologie"],
+                category: "general"
+            },
+            {
+                title: "Futura Sciences — Explorer le monde",
+                url: "https://www.futura-sciences.com",
+                description: "Actualités et dossiers sur les sciences, l'astronomie, la santé, l'environnement et les nouvelles technologies.",
+                keywords: ["science", "espace", "astronomie", "sante", "environnement", "actualites", "technologie"],
+                category: "news",
+                date: "Hier"
+            },
+            {
+                title: "AlloCiné — Cinéma, séries et bandes-annonces",
+                url: "https://www.allocine.fr",
+                description: "Retrouvez les sorties cinéma de la semaine, les critiques de films, les séries du moment et les horaires de séances.",
+                keywords: ["cinema", "film", "serie", "netflix", "acteur", "divertissement", "bande annonce"],
+                category: "general"
+            },
+            {
+                title: "Franceinfo — L'info en continu",
+                url: "https://www.francetvinfo.fr",
+                description: "Suivez l'actualité en temps réel, écoutez la radio en direct et visionnez les derniers journaux télévisés.",
+                keywords: ["actualites", "info", "news", "direct", "france", "meteo", "economie"],
+                category: "news",
+                date: "Il y a 15 minutes"
+            },
+            {
+                title: "OpenClassrooms — Formations en ligne",
+                url: "https://openclassrooms.com",
+                description: "Apprenez à coder, gérer des projets ou maîtriser le marketing grâce à des cours gratuits et des parcours diplômants.",
+                keywords: ["apprendre", "cours", "code", "html", "css", "javascript", "education", "formation"],
+                category: "general"
+            },
+            {
+                title: "Eurosport — Toute l'actu du sport mondial",
+                url: "https://www.eurosport.fr",
+                description: "Regardez et lisez les dernières nouvelles sur le cyclisme, le tennis, le ski, le football et les Jeux Olympiques.",
+                keywords: ["sport", "football", "tennis", "cyclisme", "jo", "actualites", "video"],
+                category: "news",
+                date: "Il y a 4 heures"
+            },
+            {
+                title: "Unsplash — Photos libres de droits",
+                url: "https://unsplash.com",
+                description: "Téléchargez gratuitement des millions de photographies haute résolution partagées par des créateurs du monde entier.",
+                keywords: ["photo", "image", "design", "gratuit", "nature", "art", "wallpaper"],
+                category: "general"
+            },
+            {
+                title: "Spotify — Écoutez de la musique et des podcasts",
+                url: "https://open.spotify.com",
+                description: "Des millions de titres et d'épisodes de podcasts disponibles instantanément sur ordinateur et mobile.",
+                keywords: ["musique", "podcast", "audio", "chanson", "playlist", "divertissement"],
+                category: "general"
+            },
+            {
+                title: "Journal du Geek — Culture web, tech et jeux vidéo",
+                url: "https://www.journaldugeek.com",
+                description: "Tests de produits high-tech, actualités jeux vidéo, séries, films et innovations numériques.",
+                keywords: ["technologie", "jeux video", "geek", "actualites", "smartphone", "cinema", "tech"],
+                category: "news",
+                date: "Il y a 1 heure"
+            },
+            {
+                title: "National Geographic France — Nature et Aventure",
+                url: "https://www.nationalgeographic.fr",
+                description: "Explorez la planète grâce à nos reportages sur la faune, la flore, l'histoire et l'exploration spatiale.",
+                keywords: ["nature", "animaux", "histoire", "science", "voyage", "photo", "planete"],
+                category: "general"
+            }
         ];
 
-        const state = {
-            tabs: [],
-            activeTabId: null,
-            nextTabId: 1,
-            bookmarks: [...DEFAULT_BOOKMARKS],
-            historyGlobal: [], // Historique global { title, url, icon, time }
-            theme: localStorage.getItem('webexplorer_theme') || 'light'
-        };
+        // État de l'application
+        let currentQuery = "";
+        let currentTab = "all";
 
-        // --- INITIALISATION ---
-        document.addEventListener('DOMContentLoaded', () => {
-            applyTheme(state.theme);
-            renderBookmarksBar();
-            createTab('web://home');
-            bindEvents();
-        });
+        // Éléments DOM
+        const homeView = document.getElementById("home-view");
+        const resultsView = document.getElementById("results-view");
+        const homeInput = document.getElementById("home-search-input");
+        const resultsInput = document.getElementById("results-search-input");
+        const resultsContainer = document.getElementById("results-container");
+        const homeSearchBtn = document.getElementById("home-search-btn");
+        const luckyBtn = document.getElementById("lucky-btn");
+        const themeBtn = document.getElementById("theme-btn");
+        const tabs = document.querySelectorAll(".tab");
 
-        // --- GESTION DU THÈME ---
-        function applyTheme(theme) {
-            const html = document.documentElement;
-            const label = document.getElementById('theme-label');
-            const icon = document.getElementById('theme-icon');
-            if (theme === 'dark') {
-                html.classList.add('dark');
-                if (label) label.textContent = "Mode clair";
-                if (icon) icon.textContent = "☀️";
-            } else {
-                html.classList.remove('dark');
-                if (label) label.textContent = "Mode sombre";
-                if (icon) icon.textContent = "🌙";
-            }
-            state.theme = theme;
-            localStorage.setItem('webexplorer_theme', theme);
+        // Normalisation du texte (enlève les accents et met en minuscules)
+        function normalize(str) {
+            return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         }
 
-        function toggleTheme() {
-            applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-            showToast(state.theme === 'dark' ? "Thème sombre activé" : "Thème clair activé");
+        // Fonction de recherche
+        function performSearch(query) {
+            currentQuery = query.trim();
+            if (!currentQuery) return;
+
+            homeView.style.display = "none";
+            resultsView.style.display = "flex";
+            resultsInput.value = currentQuery;
+            renderResults();
         }
 
-        // --- TOAST NOTIFICATIONS ---
-        let toastTimeout;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
-            }, 2500);
+        // Retour à l'accueil
+        function goHome() {
+            resultsView.style.display = "none";
+            homeView.style.display = "flex";
+            homeInput.value = "";
+            homeInput.focus();
+            currentTab = "all";
+            updateActiveTab();
         }
 
-        // --- ANIMATION DE CHARGEMENT ---
-        function triggerLoadingBar() {
-            const bar = document.getElementById('loading-bar');
-            bar.classList.remove('animate-loading');
-            void bar.offsetWidth; // Force reflow
-            bar.classList.add('animate-loading');
+        // Mise à jour visuelle des onglets
+        function updateActiveTab() {
+            tabs.forEach(t => {
+                t.classList.toggle("active", t.dataset.tab === currentTab);
+            });
         }
 
-        // --- GESTION DES ONGLETS ---
-        function createTab(initialUrl = 'web://home') {
-            const id = state.nextTabId++;
-            const newTab = {
-                id,
-                title: "Nouvel onglet",
-                icon: "🌐",
-                history: [initialUrl],
-                historyIndex: 0
-            };
-            state.tabs.push(newTab);
-            switchTab(id);
-        }
+        // Affichage des résultats selon l'onglet actif
+        function renderResults() {
+            const normQuery = normalize(currentQuery);
+            const terms = normQuery.split(/\s+/).filter(Boolean);
 
-        function closeTab(id, event) {
-            if (event) event.stopPropagation();
-            if (state.tabs.length === 1) {
-                // Si c'est le dernier onglet, on réinitialise vers l'accueil
-                const tab = state.tabs[0];
-                tab.history = ['web://home'];
-                tab.historyIndex = 0;
-                renderActiveTab();
+            // Filtrage dans la base de données
+            let matches = database.filter(site => {
+                const searchableText = normalize(
+                    site.title + " " + site.description + " " + site.url + " " + site.keywords.join(" ")
+                );
+                return terms.every(term => searchableText.includes(term));
+            });
+
+            // Onglet IMAGES
+            if (currentTab === "images") {
+                resultsContainer.style.maxWidth = "1100px";
+                let html = `<div class="results-count">Images libres de droits pour « <strong>${escapeHtml(currentQuery)}</strong> »</div>`;
+                html += `<div class="images-grid">`;
+                const safeTag = encodeURIComponent(currentQuery);
+                for (let i = 1; i <= 8; i++) {
+                    const imgUrl = `https://picsum.photos/seed/${safeTag}-${i}/400/280`;
+                    html += `
+                        <a href="${imgUrl}" target="_blank" class="image-card">
+                            <img src="${imgUrl}" alt="${escapeHtml(currentQuery)} ${i}" loading="lazy">
+                            <div class="image-card-info">${escapeHtml(currentQuery)} — Photo #${i}</div>
+                        </a>
+                    `;
+                }
+                html += `</div>`;
+                resultsContainer.innerHTML = html;
                 return;
             }
-            const index = state.tabs.findIndex(t => t.id === id);
-            state.tabs.splice(index, 1);
-            if (state.activeTabId === id) {
-                const newIndex = Math.max(0, index - 1);
-                state.activeTabId = state.tabs[newIndex].id;
-            }
-            renderTabs();
-            renderActiveTab();
-        }
 
-        function switchTab(id) {
-            state.activeTabId = id;
-            renderTabs();
-            renderActiveTab();
-        }
-
-        function getActiveTab() {
-            return state.tabs.find(t => t.id === state.activeTabId);
-        }
-
-        function getCurrentUrl(tab) {
-            return tab ? tab.history[tab.historyIndex] : 'web://home';
-        }
-
-        function navigate(rawInput) {
-            const tab = getActiveTab();
-            if (!tab) return;
-
-            let targetUrl = rawInput.trim();
-            if (!targetUrl) return;
-
-            // Normalisation des raccourcis et recherches
-            const lower = targetUrl.toLowerCase();
-            if (lower === 'accueil' || lower === 'home' || lower === 'web://home') {
-                targetUrl = 'web://home';
-            } else if (lower.includes('wikiweb') || lower === 'wiki' || lower === 'web://wiki') {
-                targetUrl = 'web://wiki';
-            } else if (lower.includes('technews') || lower === 'news' || lower === 'web://news') {
-                targetUrl = 'web://news';
-            } else if (lower.includes('webtools') || lower === 'tools' || lower === 'web://tools') {
-                targetUrl = 'web://tools';
-            } else if (lower.includes('jeux') || lower === 'games' || lower === 'web://games') {
-                targetUrl = 'web://games';
-            } else if (lower === 'web://history' || lower === 'historique') {
-                targetUrl = 'web://history';
-            } else if (lower === 'web://bookmarks' || lower === 'favoris') {
-                targetUrl = 'web://bookmarks';
-            } else if (lower === 'web://about' || lower === 'à propos') {
-                targetUrl = 'web://about';
-            } else if (targetUrl.startsWith('http://') || targetUrl.startsWith('https://')) {
-                // URL externe détectée
-                targetUrl = targetUrl;
-            } else if (targetUrl.includes('.') && !targetUrl.includes(' ') && !targetUrl.startsWith('web://')) {
-                // Domaine tapé sans https://
-                targetUrl = 'https://' + targetUrl;
-            } else if (!targetUrl.startsWith('web://')) {
-                // Recherche interne
-                targetUrl = 'web://search?q=' + encodeURIComponent(targetUrl);
+            // Onglet ACTUALITÉS
+            if (currentTab === "news") {
+                matches = matches.filter(site => site.category === "news");
             }
 
-            // Mise à jour de l'historique de l'onglet
-            if (tab.history[tab.historyIndex] !== targetUrl) {
-                tab.history = tab.history.slice(0, tab.historyIndex + 1);
-                tab.history.push(targetUrl);
-                tab.historyIndex++;
-            }
+            resultsContainer.style.maxWidth = "820px";
 
-            renderActiveTab();
-        }
-
-        function goBack() {
-            const tab = getActiveTab();
-            if (tab && tab.historyIndex > 0) {
-                tab.historyIndex--;
-                renderActiveTab();
-            }
-        }
-
-        function goForward() {
-            const tab = getActiveTab();
-            if (tab && tab.historyIndex < tab.history.length - 1) {
-                tab.historyIndex++;
-                renderActiveTab();
-            }
-        }
-
-        function reloadTab() {
-            renderActiveTab();
-            showToast("Page actualisée");
-        }
-
-        // --- RENDU DE LA BARRE D'ONGLETS ---
-        function renderTabs() {
-            const container = document.getElementById('tabs-container');
-            container.innerHTML = '';
-
-            state.tabs.forEach(tab => {
-                const isActive = tab.id === state.activeTabId;
-                const tabEl = document.createElement('div');
-                tabEl.className = `group flex items-center gap-2 px-3 py-2 min-w-[120px] max-w-[210px] rounded-t-xl text-xs font-medium cursor-pointer transition-all shrink-0 border-t border-x ${
-                    isActive
-                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-slate-300/70 dark:border-slate-700 shadow-sm z-10'
-                        : 'bg-slate-300/40 dark:bg-slate-900/40 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-300/70 dark:hover:bg-slate-800/70 mb-0.5 rounded-b-lg'
-                }`;
-                tabEl.onclick = () => switchTab(tab.id);
-
-                tabEl.innerHTML = `
-                    <span class="text-sm shrink-0">${tab.icon}</span>
-                    <span class="truncate flex-1">${escapeHtml(tab.title)}</span>
-                    <button title="Fermer l'onglet" class="p-0.5 rounded-full hover:bg-slate-300/80 dark:hover:bg-slate-700 opacity-60 group-hover:opacity-100 transition">
-                        <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
+            if (matches.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="no-results">
+                        <p>Aucun document ne correspond aux termes de recherche spécifiés (<strong>${escapeHtml(currentQuery)}</strong>).</p>
+                        <p style="margin-top:12px;">Suggestions :</p>
+                        <ul style="margin-left:20px; margin-top:6px;">
+                            <li>Vérifiez l'orthographe des termes de recherche.</li>
+                            <li>Essayez des mots-clés présents dans la base : <em>code, cuisine, sport, actualites, science, cinema, javascript</em>.</li>
+                        </ul>
+                    </div>
                 `;
+                return;
+            }
 
-                const closeBtn = tabEl.querySelector('button');
-                closeBtn.onclick = (e) => closeTab(tab.id, e);
-                container.appendChild(tabEl);
+            const fakeTime = (Math.random() * 0.4 + 0.1).toFixed(2);
+            let html = `<div class="results-count">Environ ${matches.length} résultat${matches.length > 1 ? 's' : ''} (${fakeTime} secondes)</div>`;
+
+            matches.forEach(site => {
+                html += `
+                    <div class="result-item">
+                        <a href="${site.url}" target="_blank" class="result-url">${site.url}</a>
+                        <a href="${site.url}" target="_blank" class="result-title">${site.title}</a>
+                        <p class="result-desc">${site.description}</p>
+                        ${site.date ? `<div class="result-meta">Publié : ${site.date}</div>` : ''}
+                    </div>
+                `;
             });
+
+            resultsContainer.innerHTML = html;
         }
 
-        // --- RENDU DE LA BARRE DE FAVORIS ---
-        function renderBookmarksBar() {
-            const bar = document.getElementById('bookmarks-bar');
-            bar.innerHTML = '';
-            state.bookmarks.forEach(bm => {
-                const btn = document.createElement('button');
-                btn.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-800 transition shrink-0 whitespace-nowrap";
-                btn.innerHTML = `<span>${bm.icon}</span><span>${escapeHtml(bm.title)}</span>`;
-                btn.onclick = () => navigate(bm.url);
-                bar.appendChild(btn);
-            });
-        }
-
-        function updateBookmarkStar(url) {
-            const icon = document.getElementById('bookmark-icon');
-            const isBookmarked = state.bookmarks.some(b => b.url === url);
-            if (isBookmarked) {
-                icon.setAttribute('fill', '#f59e0b');
-                icon.setAttribute('stroke', '#f59e0b');
-            } else {
-                icon.setAttribute('fill', 'none');
-                icon.setAttribute('stroke', 'currentColor');
-            }
-        }
-
-        function toggleBookmarkCurrent() {
-            const tab = getActiveTab();
-            const url = getCurrentUrl(tab);
-            const idx = state.bookmarks.findIndex(b => b.url === url);
-            if (idx >= 0) {
-                state.bookmarks.splice(idx, 1);
-                showToast("Retiré des favoris");
-            } else {
-                state.bookmarks.push({ title: tab.title, url: url, icon: tab.icon });
-                showToast("Ajouté aux favoris ⭐");
-            }
-            updateBookmarkStar(url);
-            renderBookmarksBar();
-        }
-
-        // --- RENDU DE LA PAGE ACTIVE ---
-        function renderActiveTab() {
-            const tab = getActiveTab();
-            if (!tab) return;
-
-            triggerLoadingBar();
-            const url = getCurrentUrl(tab);
-            const urlInput = document.getElementById('url-input');
-            const viewport = document.getElementById('viewport');
-            const securityIcon = document.getElementById('security-icon');
-
-            // Mise à jour de la barre d'adresse et des boutons Précédent/Suivant
-            urlInput.value = url;
-            document.getElementById('btn-back').disabled = tab.historyIndex <= 0;
-            document.getElementById('btn-forward').disabled = tab.historyIndex >= tab.history.length - 1;
-
-            // Icône de sécurité
-            if (url.startsWith('https://')) {
-                securityIcon.className = "mr-2 text-emerald-600 dark:text-emerald-400 shrink-0";
-                securityIcon.title = "Connexion externe HTTPS";
-            } else if (url.startsWith('http://')) {
-                securityIcon.className = "mr-2 text-amber-500 shrink-0";
-                securityIcon.title = "Connexion externe non sécurisée";
-            } else {
-                securityIcon.className = "mr-2 text-blue-500 dark:text-blue-400 shrink-0";
-                securityIcon.title = "Page interne WebExplorer sécurisée";
-            }
-
-            // Génération du contenu selon l'URL
-            let pageData;
-            if (url === 'web://home') {
-                pageData = getHomePage();
-            } else if (url === 'web://wiki') {
-                pageData = getWikiPage();
-            } else if (url === 'web://news') {
-                pageData = getNewsPage();
-            } else if (url === 'web://tools') {
-                pageData = getToolsPage();
-            } else if (url === 'web://games') {
-                pageData = getGamesPage();
-            } else if (url === 'web://history') {
-                pageData = getHistoryPage();
-            } else if (url === 'web://bookmarks') {
-                pageData = getBookmarksPage();
-            } else if (url === 'web://about') {
-                pageData = getAboutPage();
-            } else if (url.startsWith('web://search?q=')) {
-                const query = decodeURIComponent(url.replace('web://search?q=', ''));
-                pageData = getSearchPage(query);
-            } else if (url.startsWith('http://') || url.startsWith('https://')) {
-                pageData = getExternalUrlPage(url);
-            } else {
-                pageData = getHomePage();
-            }
-
-            tab.title = pageData.title;
-            tab.icon = pageData.icon;
-            viewport.innerHTML = pageData.html;
-            viewport.scrollTop = 0;
-
-            // Ajouter à l'historique global
-            if (url !== 'web://history') {
-                const last = state.historyGlobal[0];
-                if (!last || last.url !== url) {
-                    state.historyGlobal.unshift({
-                        title: tab.title,
-                        url: url,
-                        icon: tab.icon,
-                        time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-                    });
-                    if (state.historyGlobal.length > 50) state.historyGlobal.pop();
-                }
-            }
-
-            // Exécuter le script interne de la page s'il existe
-            if (typeof pageData.onMount === 'function') {
-                pageData.onMount();
-            }
-
-            renderTabs();
-            updateBookmarkStar(url);
-        }
-
-        // --- ÉVÉNEMENTS GLOBAUX ---
-        function bindEvents() {
-            document.getElementById('btn-new-tab').onclick = () => createTab('web://home');
-            document.getElementById('btn-back').onclick = goBack;
-            document.getElementById('btn-forward').onclick = goForward;
-            document.getElementById('btn-reload').onclick = reloadTab;
-            document.getElementById('btn-home').onclick = () => navigate('web://home');
-            document.getElementById('btn-bookmark').onclick = toggleBookmarkCurrent;
-
-            document.getElementById('url-form').onsubmit = (e) => {
-                e.preventDefault();
-                navigate(document.getElementById('url-input').value);
-                document.getElementById('url-input').blur();
-            };
-
-            // Menu déroulant
-            const btnMenu = document.getElementById('btn-menu');
-            const menu = document.getElementById('dropdown-menu');
-            btnMenu.onclick = (e) => {
-                e.stopPropagation();
-                menu.classList.toggle('hidden');
-            };
-            document.addEventListener('click', () => menu.classList.add('hidden'));
-
-            document.getElementById('menu-new-tab').onclick = () => createTab('web://home');
-            document.getElementById('menu-toggle-theme').onclick = toggleTheme;
-            document.getElementById('menu-history').onclick = () => navigate('web://history');
-            document.getElementById('menu-bookmarks').onclick = () => navigate('web://bookmarks');
-            document.getElementById('menu-about').onclick = () => navigate('web://about');
-
-            // Raccourcis clavier (Ctrl+T / Ctrl+W)
-            document.addEventListener('keydown', (e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'l') {
-                    e.preventDefault();
-                    const input = document.getElementById('url-input');
-                    input.focus();
-                    input.select();
-                }
-            });
-        }
-
-        // Utilitaire anti-XSS
+        // Protection XSS basique
         function escapeHtml(text) {
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
         }
 
-        // ============================================================
-        // CONTENU DES PAGES SIMULÉES INTERNES
-        // ============================================================
+        // Événements de recherche
+        homeSearchBtn.addEventListener("click", () => performSearch(homeInput.value));
+        homeInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") performSearch(homeInput.value);
+        });
 
-        // 1. Page d'Accueil (Nouvel onglet)
-        function getHomePage() {
-            return {
-                title: "Nouvel onglet",
-                icon: "🏠",
-                html: `
-                <div class="min-h-full flex flex-col items-center justify-center px-4 py-12 bg-gradient-to-b from-blue-50/60 to-slate-50 dark:from-slate-900 dark:to-slate-950">
-                    <div class="text-center mb-8">
-                        <div id="home-clock" class="text-5xl sm:text-6xl font-bold tracking-tight text-slate-800 dark:text-white mb-2">--:--</div>
-                        <div id="home-date" class="text-sm sm:text-base text-slate-500 dark:text-slate-400 capitalize">Chargement...</div>
-                    </div>
+        // Recherche en temps réel sur la page de résultats
+        resultsInput.addEventListener("input", () => {
+            currentQuery = resultsInput.value.trim();
+            if (currentQuery) {
+                renderResults();
+            } else {
+                resultsContainer.innerHTML = "";
+            }
+        });
 
-                    <div class="w-full max-w-xl mb-10">
-                        <h1 class="text-center text-2xl sm:text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent mb-4">WebExplorer</h1>
-                        <form id="home-search-form" class="flex items-center bg-white dark:bg-slate-800 shadow-lg shadow-slate-200/70 dark:shadow-black/30 rounded-full px-5 py-3.5 border border-slate-200 dark:border-slate-700 focus-within:ring-2 focus-within:ring-blue-500">
-                            <svg class="w-5 h-5 text-slate-400 mr-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-                            <input id="home-search-input" type="text" placeholder="Rechercher sur WebExplorer ou saisir une adresse..." class="w-full bg-transparent outline-none text-slate-800 dark:text-slate-100 text-sm sm:text-base">
-                            <button type="submit" class="ml-2 px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-medium rounded-full transition">Go</button>
-                        </form>
-                    </div>
+        resultsInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") performSearch(resultsInput.value);
+        });
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full max-w-2xl">
-                        <button onclick="navigate('web://wiki')" class="flex flex-col items-center p-4 bg-white dark:bg-slate-800/80 hover:bg-blue-50 dark:hover:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition group">
-                            <span class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">📚</span>
-                            <span class="font-medium text-sm">WikiWeb</span>
-                            <span class="text-xs text-slate-400">Encyclopédie</span>
-                        </button>
-                        <button onclick="navigate('web://news')" class="flex flex-col items-center p-4 bg-white dark:bg-slate-800/80 hover:bg-emerald-50 dark:hover:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition group">
-                            <span class="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">📰</span>
-                            <span class="font-medium text-sm">TechNews</span>
-                            <span class="text-xs text-slate-400">Actualités Tech</span>
-                        </button>
-                        <button onclick="navigate('web://tools')" class="flex flex-col items-center p-4 bg-white dark:bg-slate-800/80 hover:bg-amber-50 dark:hover:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition group">
-                            <span class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">🧮</span>
-                            <span class="font-medium text-sm">WebTools</span>
-                            <span class="text-xs text-slate-400">Calculatrice</span>
-                        </button>
-                        <button onclick="navigate('web://games')" class="flex flex-col items-center p-4 bg-white dark:bg-slate-800/80 hover:bg-purple-50 dark:hover:bg-slate-800 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition group">
-                            <span class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-2xl mb-2 group-hover:scale-110 transition">🎮</span>
-                            <span class="font-medium text-sm">Jeux</span>
-                            <span class="text-xs text-slate-400">Morpion</span>
-                        </button>
-                    </div>
-                </div>
-                `,
-                onMount: () => {
-                    const updateClock = () => {
-                        const now = new Date();
-                        const clockEl = document.getElementById('home-clock');
-                        const dateEl = document.getElementById('home-date');
-                        if (clockEl) clockEl.textContent = now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-                        if (dateEl) dateEl.textContent = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                    };
-                    updateClock();
-                    const form = document.getElementById('home-search-form');
-                    if (form) {
-                        form.onsubmit = (e) => {
-                            e.preventDefault();
-                            navigate(document.getElementById('home-search-input').value);
-                        };
-                    }
-                }
-            };
-        }
+        // Bouton "J'ai de la chance" (ouvre un site aléatoire de la base)
+        luckyBtn.addEventListener("click", () => {
+            const randomSite = database[Math.floor(Math.random() * database.length)];
+            window.open(randomSite.url, "_blank");
+        });
 
-        // 2. WikiWeb (Mini Encyclopédie)
-        function getWikiPage() {
-            return {
-                title: "WikiWeb - Encyclopédie",
-                icon: "📚",
-                html: `
-                <div class="max-w-4xl mx-auto p-6 sm:p-8">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-200 dark:border-slate-800">
-                        <div class="flex items-center gap-3">
-                            <span class="text-4xl">📚</span>
-                            <div>
-                                <h1 class="text-2xl font-bold">WikiWeb</h1>
-                                <p class="text-sm text-slate-500 dark:text-slate-400">L'encyclopédie libre simulée</p>
-                            </div>
-                        </div>
-                        <button onclick="navigate('web://news')" class="text-sm text-blue-600 dark:text-blue-400 hover:underline">Voir TechNews →</button>
-                    </div>
+        // Gestion des onglets
+        tabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                currentTab = tab.dataset.tab;
+                updateActiveTab();
+                renderResults();
+            });
+        });
 
-                    <div class="grid md:grid-cols-3 gap-6">
-                        <div class="md:col-span-2 space-y-6">
-                            <article class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                                <h2 class="text-xl font-bold mb-3">Le World Wide Web</h2>
-                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed mb-3">
-                                    Le World Wide Web (litt. la « toile (d'araignée) mondiale ») est un système hypertexte public fonctionnant sur Internet. Il permet de consulter, avec un navigateur, des pages accessibles sur des sites.
-                                </p>
-                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-                                    Inventé par Tim Berners-Lee au CERN en 1989, le Web repose sur trois technologies fondamentales : les <strong>URL</strong> (adresses), le protocole <strong>HTTP</strong> et le langage <strong>HTML</strong>.
-                                </p>
-                            </article>
-
-                            <article class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                                <h2 class="text-xl font-bold mb-3">Pourquoi les iframes sont-elles bloquées ?</h2>
-                                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
-                                    Pour des raisons de sécurité (prévention du <em>clickjacking</em>), la majorité des sites web modernes envoient des en-têtes HTTP comme <code class="bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-xs">X-Frame-Options: DENY</code>. C'est pourquoi WebExplorer propose des sites internes simulés fluides et interactifs !
-                                </p>
-                            </article>
-                        </div>
-
-                        <aside class="space-y-4">
-                            <div class="bg-blue-50 dark:bg-blue-950/40 p-5 rounded-2xl border border-blue-200/70 dark:border-blue-900/60">
-                                <h3 class="font-semibold mb-2 text-blue-900 dark:text-blue-200">Articles recommandés</h3>
-                                <ul class="space-y-2 text-sm text-blue-700 dark:text-blue-300">
-                                    <li><a href="javascript:navigate('web://news')" class="hover:underline">• L'essor de l'IA en 2026</a></li>
-                                    <li><a href="javascript:navigate('web://tools')" class="hover:underline">• Calculer avec WebTools</a></li>
-                                    <li><a href="javascript:navigate('web://games')" class="hover:underline">• Théorie du Morpion</a></li>
-                                </ul>
-                            </div>
-                        </aside>
-                    </div>
-                </div>
-                `
-            };
-        }
-
-        // 3. TechNews (Actualités)
-        function getNewsPage() {
-            return {
-                title: "TechNews - Actualités",
-                icon: "📰",
-                html: `
-                <div class="max-w-5xl mx-auto p-6 sm:p-8">
-                    <div class="flex items-center justify-between mb-8">
-                        <div>
-                            <h1 class="text-3xl font-bold tracking-tight">Tech<span class="text-emerald-600 dark:text-emerald-400">News</span></h1>
-                            <p class="text-sm text-slate-500 dark:text-slate-400">L'essentiel de la technologie et du web</p>
-                        </div>
-                        <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">En direct</span>
-                    </div>
-
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition">
-                            <div class="h-36 bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-5xl">🚀</div>
-                            <div class="p-5">
-                                <span class="text-xs font-semibold text-blue-600 dark:text-blue-400 uppercase">Web</span>
-                                <h3 class="font-bold text-lg mt-1 mb-2">WebExplorer atteint sa version 1.0</h3>
-                                <p class="text-sm text-slate-600 dark:text-slate-400">Un nouveau navigateur simulé léger et rapide avec gestion d'onglets et mode sombre natif.</p>
-                            </div>
-                        </div>
-
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition">
-                            <div class="h-36 bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-5xl">🤖</div>
-                            <div class="p-5">
-                                <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase">IA</span>
-                                <h3 class="font-bold text-lg mt-1 mb-2">Les interfaces intelligentes se généralisent</h3>
-                                <p class="text-sm text-slate-600 dark:text-slate-400">Les navigateurs modernes intègrent de plus en plus d'outils de productivité directement dans la barre d'outils.</p>
-                            </div>
-                        </div>
-
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm hover:shadow-md transition">
-                            <div class="h-36 bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center text-5xl">🔒</div>
-                            <div class="p-5">
-                                <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase">Sécurité</span>
-                                <h3 class="font-bold text-lg mt-1 mb-2">Comprendre le HTTPS et CORS</h3>
-                                <p class="text-sm text-slate-600 dark:text-slate-400">Découvrez comment les sites web protègent leurs utilisateurs contre l'intégration non autorisée.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                `
-            };
-        }
-
-        // 4. WebTools (Calculatrice interactive)
-        function getToolsPage() {
-            return {
-                title: "WebTools - Calculatrice",
-                icon: "🧮",
-                html: `
-                <div class="max-w-md mx-auto p-6 sm:p-8 flex flex-col items-center">
-                    <h1 class="text-2xl font-bold mb-2">WebTools</h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Calculatrice rapide intégrée</p>
-
-                    <div class="w-full bg-white dark:bg-slate-900 p-5 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xl">
-                        <input id="calc-display" type="text" readonly value="0" class="w-full text-right text-3xl font-semibold bg-slate-100 dark:bg-slate-800 rounded-2xl px-4 py-4 mb-4 outline-none text-slate-800 dark:text-white">
-                        <div id="calc-keys" class="grid grid-cols-4 gap-2.5">
-                            <button data-val="C" class="col-span-2 p-3.5 rounded-xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 font-bold hover:opacity-80 transition">C</button>
-                            <button data-val="←" class="p-3.5 rounded-xl bg-slate-200 dark:bg-slate-700 font-bold hover:opacity-80 transition">←</button>
-                            <button data-val="/" class="p-3.5 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-bold hover:opacity-80 transition">÷</button>
-
-                            <button data-val="7" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">7</button>
-                            <button data-val="8" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">8</button>
-                            <button data-val="9" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">9</button>
-                            <button data-val="*" class="p-3.5 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-bold hover:opacity-80 transition">×</button>
-
-                            <button data-val="4" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">4</button>
-                            <button data-val="5" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">5</button>
-                            <button data-val="6" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">6</button>
-                            <button data-val="-" class="p-3.5 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-bold hover:opacity-80 transition">−</button>
-
-                            <button data-val="1" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">1</button>
-                            <button data-val="2" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">2</button>
-                            <button data-val="3" class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">3</button>
-                            <button data-val="+" class="p-3.5 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 font-bold hover:opacity-80 transition">+</button>
-
-                            <button data-val="0" class="col-span-2 p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">0</button>
-                            <button data-val="." class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">.</button>
-                            <button data-val="=" class="p-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition">=</button>
-                        </div>
-                    </div>
-                </div>
-                `,
-                onMount: () => {
-                    const display = document.getElementById('calc-display');
-                    let expr = '';
-                    document.querySelectorAll('#calc-keys button').forEach(btn => {
-                        btn.onclick = () => {
-                            const val = btn.dataset.val;
-                            if (val === 'C') {
-                                expr = '';
-                                display.value = '0';
-                            } else if (val === '←') {
-                                expr = expr.slice(0, -1);
-                                display.value = expr || '0';
-                            } else if (val === '=') {
-                                try {
-                                    // Évaluation sécurisée limitée aux caractères mathématiques
-                                    if (/^[0-9+\-*/.() ]+$/.test(expr)) {
-                                        const res = Function('"use strict";return (' + expr + ')')();
-                                        expr = String(Number.isFinite(res) ? Math.round(res * 1000000) / 1000000 : 'Erreur');
-                                        display.value = expr;
-                                    }
-                                } catch {
-                                    display.value = 'Erreur';
-                                    expr = '';
-                                }
-                            } else {
-                                if (expr === 'Erreur') expr = '';
-                                expr += val;
-                                display.value = expr;
-                            }
-                        };
-                    });
-                }
-            };
-        }
-
-        // 5. Mini-jeu Morpion (Tic-Tac-Toe)
-        function getGamesPage() {
-            return {
-                title: "Jeux - Morpion",
-                icon: "🎮",
-                html: `
-                <div class="max-w-md mx-auto p-6 sm:p-8 flex flex-col items-center">
-                    <h1 class="text-2xl font-bold mb-1">Arcade WebExplorer</h1>
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Morpion (Tic-Tac-Toe)</p>
-
-                    <div id="ttt-status" class="mb-4 px-4 py-2 rounded-full bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 font-semibold text-sm">
-                        Tour du joueur : X
-                    </div>
-
-                    <div id="ttt-board" class="grid grid-cols-3 gap-3 w-72 h-72 mb-6">
-                        ${Array(9).fill(0).map((_, i) => `<button data-i="${i}" class="bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-2xl text-4xl font-bold flex items-center justify-center hover:border-purple-400 transition shadow-sm"></button>`).join('')}
-                    </div>
-
-                    <button id="ttt-reset" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-full font-medium text-sm shadow transition">
-                        Nouvelle partie
-                    </button>
-                </div>
-                `,
-                onMount: () => {
-                    let board = Array(9).fill('');
-                    let current = 'X';
-                    let active = true;
-                    const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-                    const statusEl = document.getElementById('ttt-status');
-                    const cells = document.querySelectorAll('#ttt-board button');
-
-                    const checkWin = () => {
-                        for (const [a,b,c] of wins) {
-                            if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
-                        }
-                        return board.includes('') ? null : 'draw';
-                    };
-
-                    cells.forEach(cell => {
-                        cell.onclick = () => {
-                            const i = cell.dataset.i;
-                            if (!active || board[i]) return;
-                            board[i] = current;
-                            cell.textContent = current;
-                            cell.classList.add(current === 'X' ? 'text-blue-600' : 'text-rose-500');
-                            const result = checkWin();
-                            if (result === 'draw') {
-                                statusEl.textContent = "Match nul !";
-                                active = false;
-                            } else if (result) {
-                                statusEl.textContent = `Victoire du joueur ${result} ! 🎉`;
-                                active = false;
-                            } else {
-                                current = current === 'X' ? 'O' : 'X';
-                                statusEl.textContent = `Tour du joueur : ${current}`;
-                            }
-                        };
-                    });
-
-                    document.getElementById('ttt-reset').onclick = () => {
-                        board = Array(9).fill('');
-                        current = 'X';
-                        active = true;
-                        statusEl.textContent = "Tour du joueur : X";
-                        cells.forEach(c => {
-                            c.textContent = '';
-                            c.classList.remove('text-blue-600', 'text-rose-500');
-                        });
-                    };
-                }
-            };
-        }
-
-        // 6. Historique
-        function getHistoryPage() {
-            const items = state.historyGlobal.map(h => `
-                <button onclick="navigate('${h.url}')" class="w-full flex items-center justify-between p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-left">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="text-lg">${h.icon}</span>
-                        <div class="truncate">
-                            <div class="font-medium text-sm truncate">${escapeHtml(h.title)}</div>
-                            <div class="text-xs text-slate-400 truncate">${escapeHtml(h.url)}</div>
-                        </div>
-                    </div>
-                    <span class="text-xs text-slate-400 ml-3 shrink-0">${h.time}</span>
-                </button>
-            `).join('');
-
-            return {
-                title: "Historique",
-                icon: "🕒",
-                html: `
-                <div class="max-w-3xl mx-auto p-6 sm:p-8">
-                    <div class="flex items-center justify-between mb-6">
-                        <h1 class="text-2xl font-bold">Historique de navigation</h1>
-                        <button id="clear-history" class="text-xs px-3 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-300 font-medium hover:opacity-80 transition">Effacer tout</button>
-                    </div>
-                    <div class="space-y-2">${items || '<p class="text-slate-500 text-sm">Aucun historique pour le moment.</p>'}</div>
-                </div>
-                `,
-                onMount: () => {
-                    const btn = document.getElementById('clear-history');
-                    if (btn) btn.onclick = () => {
-                        state.historyGlobal = [];
-                        renderActiveTab();
-                        showToast("Historique effacé");
-                    };
-                }
-            };
-        }
-
-        // 7. Favoris
-        function getBookmarksPage() {
-            const items = state.bookmarks.map(b => `
-                <button onclick="navigate('${b.url}')" class="flex items-center gap-3 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition text-left shadow-sm">
-                    <span class="text-2xl">${b.icon}</span>
-                    <div class="truncate">
-                        <div class="font-semibold text-sm truncate">${escapeHtml(b.title)}</div>
-                        <div class="text-xs text-slate-400 truncate">${escapeHtml(b.url)}</div>
-                    </div>
-                </button>
-            `).join('');
-
-            return {
-                title: "Favoris",
-                icon: "⭐",
-                html: `
-                <div class="max-w-3xl mx-auto p-6 sm:p-8">
-                    <h1 class="text-2xl font-bold mb-6">Vos favoris</h1>
-                    <div class="grid sm:grid-cols-2 gap-4">${items}</div>
-                </div>
-                `
-            };
-        }
-
-        // 8. Recherche simulée
-        function getSearchPage(query) {
-            const results = [
-                { title: "WikiWeb - Articles et savoir", url: "web://wiki", icon: "📚", desc: "Consultez l'encyclopédie intégrée à WebExplorer." },
-                { title: "TechNews - Actualités technologiques", url: "web://news", icon: "📰", desc: "Découvrez les dernières nouvelles du web et de la tech." },
-                { title: "WebTools - Calculatrice en ligne", url: "web://tools", icon: "🧮", desc: "Un outil de calcul rapide et fluide sans quitter votre onglet." },
-                { title: "Jeux - Morpion (Tic-Tac-Toe)", url: "web://games", icon: "🎮", desc: "Détendez-vous avec une partie de Morpion." }
-            ].filter(r => r.title.toLowerCase().includes(query.toLowerCase()) || r.desc.toLowerCase().includes(query.toLowerCase()));
-
-            const listHtml = results.length ? results.map(r => `
-                <div class="p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <div class="text-xs text-slate-400 mb-1">${r.url}</div>
-                    <button onclick="navigate('${r.url}')" class="text-lg font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-2">
-                        <span>${r.icon}</span><span>${r.title}</span>
-                    </button>
-                    <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">${r.desc}</p>
-                </div>
-            `).join('') : `
-                <div class="p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 text-center">
-                    <p class="text-slate-600 dark:text-slate-300 mb-3">Aucun résultat interne exact pour « <strong>${escapeHtml(query)}</strong> ».</p>
-                    <a href="https://duckduckgo.com/?q=${encodeURIComponent(query)}" target="_blank" rel="noopener noreferrer" class="inline-block px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-sm font-medium transition">
-                        Rechercher sur DuckDuckGo ↗
-                    </a>
-                </div>
-            `;
-
-            return {
-                title: `Recherche : ${query}`,
-                icon: "🔍",
-                html: `
-                <div class="max-w-3xl mx-auto p-6 sm:p-8">
-                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Résultats simulés pour <strong class="text-slate-800 dark:text-slate-100">« ${escapeHtml(query)} »</strong></p>
-                    <div class="space-y-4">${listHtml}</div>
-                </div>
-                `
-            };
-        }
-
-        // 9. Mode URL Externe (Avertissement CORS / X-Frame-Options)
-        function getExternalUrlPage(url) {
-            return {
-                title: url.replace(/^https?:\/\//, '').split('/')[0],
-                icon: "🌍",
-                html: `
-                <div class="max-w-2xl mx-auto p-6 sm:p-10 flex flex-col items-center text-center">
-                    <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl mb-4">⚠️</div>
-                    <h1 class="text-2xl font-bold mb-2">Site externe détecté</h1>
-                    <p class="text-sm text-slate-600 dark:text-slate-400 mb-6 break-all">
-                        Vous essayez d'ouvrir <code class="bg-slate-200 dark:bg-slate-800 px-2 py-0.5 rounded font-mono text-xs">${escapeHtml(url)}</code>.<br><br>
-                        La plupart des sites web bloquent leur affichage direct dans une iframe pour des raisons de sécurité (<strong>X-Frame-Options / CORS</strong>).
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-                        <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-sm font-medium shadow transition">
-                            Ouvrir dans un nouvel onglet réel ↗
-                        </a>
-                        <button id="btn-try-iframe" class="px-5 py-2.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-full text-sm font-medium transition">
-                            Tenter le chargement en iframe
-                        </button>
-                    </div>
-                    <div id="iframe-container" class="w-full h-[500px] hidden rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 bg-white shadow-inner"></div>
-                </div>
-                `,
-                onMount: () => {
-                    document.getElementById('btn-try-iframe').onclick = () => {
-                        const container = document.getElementById('iframe-container');
-                        container.classList.remove('hidden');
-                        container.innerHTML = `<iframe src="${escapeHtml(url)}" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>`;
-                        showToast("Tentative de chargement en iframe...");
-                    };
-                }
-            };
-        }
-
-        // 10. Page À propos
-        function getAboutPage() {
-            return {
-                title: "À propos",
-                icon: "ℹ️",
-                html: `
-                <div class="max-w-xl mx-auto p-6 sm:p-10 text-center">
-                    <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-500 text-white flex items-center justify-center text-4xl shadow-lg mb-5">🌐</div>
-                    <h1 class="text-3xl font-bold mb-2">WebExplorer</h1>
-                    <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">Version 1.0 • Navigateur internet simulé en HTML, CSS & JS</p>
-                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 text-left text-sm text-slate-600 dark:text-slate-300 space-y-2">
-                        <p>✅ Multi-onglets dynamiques avec historique indépendant</p>
-                        <p>✅ Barre de favoris et menu déroulant complet</p>
-                        <p>✅ Mode clair et mode sombre sauvegardé</p>
-                        <p>✅ Sites internes interactifs (WikiWeb, TechNews, WebTools, Jeux)</p>
-                        <p>✅ Gestion sécurisée des URL externes</p>
-                    </div>
-                </div>
-                `
-            };
-        }
+        // Bascule Mode Clair / Sombre
+        themeBtn.addEventListener("click", () => {
+            document.body.classList.toggle("dark-mode");
+            const isDark = document.body.classList.contains("dark-mode");
+            themeBtn.textContent = isDark ? "☀️ Mode clair" : "🌙 Mode sombre";
+        });
     </script>
 </body>
 </html>
